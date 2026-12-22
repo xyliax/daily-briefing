@@ -1,6 +1,14 @@
 {
   "version": 1,
-  "last_updated": "",
-  "total": 0,
-  "items": []
+  "last_updated": "2026-12-23T03:36:12+08:00",
+  "total": 1,
+  "items": [
+    {
+      "date": "2026-12-23",
+      "headline": "OpenAI发布新模型与开设新办公室，推动AI行业发展",
+      "article_count": 4,
+      "file": "archive/2026-12-23.html",
+      "updated_at": "2026-12-23T03:36:12+08:00"
+    }
+  ]
 }
