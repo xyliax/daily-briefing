@@ -11,7 +11,7 @@ from src.config import Settings
 from src.fetcher import RawArticle
 from src.main import run_pipeline
 from src.memory import MemoryStore, canonicalize_url, estimate_tokens, truncate_summary
-from src.notify_bark import build_payload, resolve_bark_endpoint
+from src.notify_bark import build_payload, resolve_bark_endpoint, resolve_bark_endpoints
 
 
 class FakeStatelessLLM:
@@ -184,6 +184,14 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(
             resolve_bark_endpoint("https://bark.myhost.com/mykey/"),
             "https://bark.myhost.com/mykey",
+        )
+        self.assertEqual(
+            resolve_bark_endpoints("key1, key2\nhttps://bark.myhost.com/key3/ ; key1", ""),
+            [
+                "https://api.day.app/key1",
+                "https://api.day.app/key2",
+                "https://bark.myhost.com/key3",
+            ],
         )
         ok_payload = build_payload(status="success", url="https://u.github.io/r/", now_ts=1700000000)
         self.assertEqual(ok_payload["url"], "https://u.github.io/r/?v=1700000000")

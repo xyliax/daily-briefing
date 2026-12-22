@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -20,6 +21,21 @@ def resolve_bark_endpoint(raw_key: str, server_override: str | None = None) -> s
     if not server:
         server = "https://api.day.app"
     return f"{server}/{key}"
+
+
+def resolve_bark_endpoints(raw_keys: str, server_override: str | None = None) -> list[str]:
+    """支持多个 Bark Key（使用逗号、中文逗号、分号或换行分隔），去重保序返回端点列表。"""
+    parts = [p.strip() for p in re.split(r"[,，;\n]+", raw_keys or "") if p.strip()]
+    if not parts:
+        raise ValueError("缺少环境变量 BARK_KEY")
+    endpoints: list[str] = []
+    seen: set[str] = set()
+    for part in parts:
+        ep = resolve_bark_endpoint(part, server_override=server_override)
+        if ep not in seen:
+            endpoints.append(ep)
+            seen.add(ep)
+    return endpoints
 
 
 def append_cache_buster(url: str, now_ts: int | None = None) -> str:
@@ -113,14 +129,24 @@ def main() -> int:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0
 
-    endpoint = resolve_bark_endpoint(raw_key)
-    try:
-        send_bark(endpoint, payload)
-        print(f"Bark 推送成功 (status={args.status})")
+    endpoints = resolve_bark_endpoints(raw_key)
+    success_count = 0
+    failed_count = 0
+    for idx, endpoint in enumerate(endpoints, start=1):
+        try:
+            send_bark(endpoint, payload)
+            success_count += 1
+            print(f"Bark 推送成功 [{idx}/{len(endpoints)}] (status={args.status})")
+        except (urllib.error.URLError, Exception) as exc:
+            failed_count += 1
+            print(f"Bark 推送失败 [{idx}/{len(endpoints)}]: {exc}", file=sys.stderr)
+
+    if failed_count == 0:
         return 0
-    except (urllib.error.URLError, Exception) as exc:
-        print(f"Bark 推送失败: {exc}", file=sys.stderr)
-        return 1
+    # 失败告警阶段只要有任意一台设备收到即视为告警送达；成功推送阶段如有设备失败则报错提示排查
+    if args.status == "failure" and success_count > 0:
+        return 0
+    return 1
 
 
 if __name__ == "__main__":

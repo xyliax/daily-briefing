@@ -28,7 +28,7 @@ git push -u origin main
 - `OPENAI_API_KEY`：大模型 API Key
 - `OPENAI_BASE_URL`：自定义兼容接口地址（如 `https://api.deepseek.com/v1`，官方 OpenAI 可留空）
 - `PAGE_PASSWORD`：解密查看每日网页的密码
-- `BARK_KEY`：Bark App 中的设备 Key（纯 Key 或完整 URL 均可）
+- `BARK_KEY`：Bark App 中的设备 Key（纯 Key 或完整 URL 均可；支持配多个设备，用英文逗号 `,` 或换行分隔）
 
 **Variables（可选）：**
 - `OPENAI_MODEL`：主模型名（默认 `gpt-4o-mini`）
