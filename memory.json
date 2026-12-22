@@ -1,6 +1,15 @@
 {
   "version": 1,
-  "last_updated": "",
-  "entries": [],
-  "seen_urls": []
+  "last_updated": "2026-12-23T03:22:21+08:00",
+  "entries": [
+    {
+      "date": "2026-12-23",
+      "summary": "OpenAI发布GPT-6.3 Astra提升金融服务能力，在多伦多开设新办公室推动经济发展，同时推出OpenAI Voyager项目，GPT-Ada模型在芯片设计上取得突破。"
+    }
+  ],
+  "seen_urls": [
+    "https://openai.com/index/chatgpt-financial-services-updates",
+    "https://openai.com/index/opening-an-openai-office-in-canada",
+    "https://openai.com/index/voyager"
+  ]
 }
