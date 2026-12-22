@@ -132,6 +132,9 @@ class PipelineTests(unittest.TestCase):
             sources_path = root / "sources.json"
             sources_path.write_text(json.dumps({"sources": [{"name": "Example", "url": "https://example.com"}]}), encoding="utf-8")
             memory_path = root / "memory.json"
+            archive_index_path = root / "archive_index.json"
+            archive_dir = root / "archive"
+            build_dir = root / "_build"
             report_path = root / "report.html"
             meta_path = root / ".run_meta.json"
 
@@ -142,6 +145,9 @@ class PipelineTests(unittest.TestCase):
                 openai_fast_model="gpt-4o-mini",
                 sources_path=sources_path,
                 memory_path=memory_path,
+                archive_index_path=archive_index_path,
+                archive_dir=archive_dir,
+                build_dir=build_dir,
                 report_path=report_path,
                 run_meta_path=meta_path,
             )
@@ -161,22 +167,44 @@ class PipelineTests(unittest.TestCase):
             with patch("src.main.fetch_new_articles", return_value=fake_articles):
                 meta = run_pipeline(settings, llm=fake_llm)
 
-            # 1. 产出有效 HTML 且已剥离 ```html 围栏
+            # 1. 产出有效 HTML 且注入了往期归档入口、剥离了 ```html 围栏
             html = report_path.read_text(encoding="utf-8")
             self.assertTrue(html.startswith("<!DOCTYPE html>"))
             self.assertIn("</html>", html)
             self.assertNotIn("```", html)
+            self.assertIn("./archive.html", html)
+            self.assertIn(f"./archive/{meta['date']}.html", html)
 
-            # 2. 验证零上下文污染：原文仅出现在 Stage 1，绝不泄露给 Stage 2 和 Stage 3
+            # 2. 生成每日独立归档页与全部往期目录页
+            day_html = (build_dir / "day.html").read_text(encoding="utf-8")
+            self.assertIn("../index.html", day_html)
+            self.assertIn("../archive.html", day_html)
+            archive_dir_html = (build_dir / "archive.html").read_text(encoding="utf-8")
+            self.assertIn(f"./archive/{meta['date']}.html", archive_dir_html)
+            self.assertIn("往期每日简报归档", archive_dir_html)
+
+            # 3. 模拟当天第二次重跑（0 篇新文章）：不应覆盖当天已生成的正式简报
+            archive_dir.mkdir(parents=True, exist_ok=True)
+            (archive_dir / f"{meta['date']}.html").write_text("encrypted-today", encoding="utf-8")
+            report_path.unlink()
+            with patch("src.main.fetch_new_articles", return_value=[]):
+                meta2 = run_pipeline(settings, llm=fake_llm)
+            self.assertFalse(meta2["updated_today_page"])
+            self.assertFalse(report_path.exists())
+
+            # 4. 验证零上下文污染：原文仅出现在 Stage 1，绝不泄露给 Stage 2 和 Stage 3
             self.assertEqual(len(fake_llm.calls), 3)
             self.assertIn(raw_marker, fake_llm.calls[0]["user"])
             self.assertNotIn(raw_marker, fake_llm.calls[1]["user"])
             self.assertNotIn(raw_marker, fake_llm.calls[2]["user"])
 
-            # 3. memory.json 已写入并符合长度约束
+            # 5. memory.json & archive_index.json 已写入并符合约束
             mem = json.loads(memory_path.read_text(encoding="utf-8"))
             self.assertEqual(len(mem["entries"]), 1)
             self.assertLessEqual(len(mem["entries"][0]["summary"]), 200)
+            arch = json.loads(archive_index_path.read_text(encoding="utf-8"))
+            self.assertEqual(arch["total"], 1)
+            self.assertEqual(arch["items"][0]["file"], f"archive/{meta['date']}.html")
             self.assertEqual(meta["article_count"], 1)
 
     def test_bark_helpers(self) -> None:

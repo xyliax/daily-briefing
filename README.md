@@ -6,7 +6,8 @@
 
 1. **严格无状态单次会话**：每次 LLM 请求独立发送 `[system, user]`，不累加跨天对话记录；原文仅在单篇蒸馏阶段消耗，历史 HTML 永不进入上下文。
 2. **外置极简记忆 (`memory.json`)**：每期摘要强制 `<= 200` 字、仅保留最近 `7` 期（周报可调为 `4`）、读取预算硬上限 `<= 1500` Token；另独立维护 `seen_urls` 做零成本硬去重。
-3. **安全与防休眠闭环**：明文 `report.html` 在加密为 `index.html` 后立即删除并被 `.gitignore` 忽略；每次运行仅提交 `index.html` 与 `memory.json`，自动触发 GitHub Pages 部署并重置 60 天休眠计时器。
+3. **每日独立归档与统一免密切换**：每天生成独立加密页 `archive/YYYY-MM-DD.html`、最新入口页 `index.html` 与带搜索框的往期目录页 `archive.html`。所有页面共享同一派生盐值并启用 30 天记住密码，勾选一次即可自由翻阅所有历史日期。
+4. **安全与防休眠闭环**：所有明文产物（`report.html`、`_build/`）在加密后立即删除并被 `.gitignore` 忽略；每次运行仅提交加密网页、`archive_index.json` 与 `memory.json`，自动触发 GitHub Pages 部署并重置 60 天休眠计时器。
 
 ## 3 分钟云端部署步骤
 

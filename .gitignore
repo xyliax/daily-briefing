@@ -1,5 +1,6 @@
 # 严禁明文网页与临时加密产物进入 Git
 report.html
+_build/
 _encrypted/
 .staticrypt.json
 .run_meta.json

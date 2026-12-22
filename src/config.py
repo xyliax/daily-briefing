@@ -37,6 +37,9 @@ class Settings:
     # 路径配置
     sources_path: Path = ROOT_DIR / "config" / "sources.json"
     memory_path: Path = ROOT_DIR / "memory.json"
+    archive_index_path: Path = ROOT_DIR / "archive_index.json"
+    archive_dir: Path = ROOT_DIR / "archive"
+    build_dir: Path = ROOT_DIR / "_build"
     report_path: Path = ROOT_DIR / "report.html"
     run_meta_path: Path = ROOT_DIR / ".run_meta.json"
 

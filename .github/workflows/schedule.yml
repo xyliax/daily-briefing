@@ -51,7 +51,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: 6. Run Stateless Agent (Fetch -> Summarize -> report.html -> Prune memory.json)
+      - name: 6. Run Stateless Agent (Fetch -> Summarize -> Build Archive -> Prune memory.json)
         env:
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -61,33 +61,64 @@ jobs:
           LOOKBACK_HOURS: ${{ vars.LOOKBACK_HOURS || '36' }}
         run: |
           python -m src.main
-          test -s report.html
+          test -s .run_meta.json
+          test -s _build/archive.html
 
-      - name: 7. Encrypt report.html -> index.html & delete plaintext
+      - name: 7. Encrypt today & archive pages (shared salt) & delete all plaintext
         env:
           STATICRYPT_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
         run: |
-          npx --yes staticrypt@3 report.html \
-            -d _encrypted \
-            --config false \
-            --short \
-            --template-title "每日 AI 简报" \
-            --template-instructions "请输入访问密码查看今日简报"
+          # 由密码派生固定 32 位十六进制盐值，确保今日页、归档目录与每天的历史页共享同一盐值
+          # 勾选「30天内记住密码」后，跨天跳转任意历史页面均免密自动解锁
+          SALT=$(python3 -c 'import hashlib, os; print(hashlib.sha256(("daily-briefing:" + os.environ["STATICRYPT_PASSWORD"]).encode()).hexdigest()[:32])')
+          REPORT_DATE=$(python3 -c 'import json; print(json.load(open(".run_meta.json"))["date"])')
+          UPDATED_TODAY=$(python3 -c 'import json; print("1" if json.load(open(".run_meta.json")).get("updated_today_page", True) else "0")')
 
-          mv _encrypted/report.html index.html
-          rm -rf report.html _encrypted .staticrypt.json
+          encrypt_one() {
+            local src="$1"
+            local dst="$2"
+            rm -rf _encrypted
+            npx --yes staticrypt@3 "${src}" \
+              -d _encrypted \
+              --config false \
+              --short \
+              --salt "${SALT}" \
+              --remember 30 \
+              --template-title "每日 AI 简报" \
+              --template-instructions "请输入访问密码查看简报（勾选记住密码后，切换历史日期无需重复输入）" \
+              --template-placeholder "访问密码" \
+              --template-button "解锁查看" \
+              --template-remember "30天内记住密码（跨页免密切换）" \
+              --template-error "密码错误，请重试"
+            mkdir -p "$(dirname "${dst}")"
+            mv "_encrypted/$(basename "${src}")" "${dst}"
+            rm -rf _encrypted
+          }
 
-          # 安全断言：确保密文已生成且明文已彻底销毁
+          if [ "${UPDATED_TODAY}" = "1" ]; then
+            test -s report.html
+            test -s _build/day.html
+            encrypt_one report.html index.html
+            encrypt_one _build/day.html "archive/${REPORT_DATE}.html"
+          fi
+          encrypt_one _build/archive.html archive.html
+
+          rm -rf report.html _build _encrypted .staticrypt.json
+
+          # 安全断言：确保密文完整生成且所有明文已彻底销毁
           test -s index.html
+          test -s archive.html
           test ! -e report.html
+          test ! -e _build
 
-      - name: 8. Commit & Push index.html and memory.json (Deploy + Anti-Hibernate)
+      - name: 8. Commit & Push encrypted pages, archive & memory.json (Deploy + Anti-Hibernate)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # 仅暂存加密页面和裁剪后的记忆文件，绝不使用 git add .
-          git add index.html memory.json
+          mkdir -p archive
+          # 仅暂存加密页面、归档索引与裁剪后的记忆文件，绝不使用 git add .
+          git add index.html archive.html archive_index.json memory.json archive/
 
           if git diff --cached --quiet; then
             echo "No changes to commit."
