@@ -1,0 +1,12 @@
+# 严禁明文网页与临时加密产物进入 Git
+report.html
+_encrypted/
+.staticrypt.json
+.run_meta.json
+
+# 本地开发与 Python 缓存
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,22 @@
+{
+  "sources": [
+    {
+      "name": "OpenAI News",
+      "url": "https://openai.com/news/rss.xml",
+      "type": "auto",
+      "max_items": 5
+    },
+    {
+      "name": "Simon Willison Blog",
+      "url": "https://simonwillison.net/",
+      "type": "auto",
+      "max_items": 5
+    },
+    {
+      "name": "Hacker News Best",
+      "url": "https://hnrss.org/frontpage?points=150",
+      "type": "rss",
+      "max_items": 5
+    }
+  ]
+}
