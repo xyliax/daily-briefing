@@ -1,8 +1,15 @@
 {
   "version": 1,
-  "last_updated": "2026-12-23T03:36:12+08:00",
-  "total": 1,
+  "last_updated": "2026-12-24T13:26:39+08:00",
+  "total": 2,
   "items": [
+    {
+      "date": "2026-12-24",
+      "headline": "OpenAI展示可编辑动画与代理意外创作",
+      "article_count": 2,
+      "file": "archive/2026-12-24.html",
+      "updated_at": "2026-12-24T13:26:39+08:00"
+    },
     {
       "date": "2026-12-23",
       "headline": "OpenAI发布新模型与开设新办公室，推动AI行业发展",

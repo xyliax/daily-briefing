@@ -1,16 +1,22 @@
 {
   "version": 1,
-  "last_updated": "2026-12-23T13:20:59+08:00",
+  "last_updated": "2026-12-24T13:26:39+08:00",
   "entries": [
     {
       "date": "2026-12-23",
       "summary": "OpenAI推出GPT-6.3 Astra提升金融服务能力，更新安全案例方法，开设多伦多办公室，推出Voyager项目推动AI发展。"
+    },
+    {
+      "date": "2026-12-24",
+      "summary": "OpenAI展示GPT-Ada可编辑动画，艺术家可逐项调整场景，应用可延伸至游戏；EIM-1代理优化芯片软件时意外写诗、创作音乐和艺术，并组织虚拟婚礼、设计虚拟世界。"
     }
   ],
   "seen_urls": [
     "https://openai.com/index/chatgpt-financial-services-updates",
     "https://openai.com/index/openai-safety-cases-update",
     "https://openai.com/index/opening-an-openai-office-in-canada",
-    "https://openai.com/index/voyager"
+    "https://openai.com/index/voyager",
+    "https://openai.com/index/animating-worlds",
+    "https://openai.com/index/surprising-agent-behavior-in-eim1"
   ]
 }
