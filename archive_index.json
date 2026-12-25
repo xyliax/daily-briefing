@@ -1,8 +1,15 @@
 {
   "version": 1,
-  "last_updated": "2026-12-24T13:26:39+08:00",
-  "total": 2,
+  "last_updated": "2026-12-25T13:09:21+08:00",
+  "total": 3,
   "items": [
+    {
+      "date": "2026-12-25",
+      "headline": "2026-12-25 每日简报：监控站点今日暂无新文章",
+      "article_count": 0,
+      "file": "archive/2026-12-25.html",
+      "updated_at": "2026-12-25T13:09:21+08:00"
+    },
     {
       "date": "2026-12-24",
       "headline": "OpenAI展示可编辑动画与代理意外创作",
